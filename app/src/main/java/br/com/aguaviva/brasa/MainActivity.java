@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.WindowManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -23,6 +24,7 @@ public class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         try {
             lanServer = new LanServer(this);
             lanServer.start(NanoHTTPD.SOCKET_READ_TIMEOUT, false);
@@ -73,11 +75,26 @@ public class MainActivity extends Activity {
 
     private String localIp() {
         try {
-            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces()))
-                for (java.net.InetAddress a : Collections.list(ni.getInetAddresses()))
+            java.util.List<NetworkInterface> all = Collections.list(NetworkInterface.getNetworkInterfaces());
+            java.util.Collections.sort(all, (a, b) -> Integer.compare(interfacePriority(a), interfacePriority(b)));
+            for (NetworkInterface ni : all) {
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                for (java.net.InetAddress a : Collections.list(ni.getInetAddresses())) {
                     if (!a.isLoopbackAddress() && a instanceof Inet4Address) return a.getHostAddress();
+                }
+            }
         } catch (Exception ignored) {}
         return "IP-DO-CELULAR";
+    }
+
+    private int interfacePriority(NetworkInterface ni) {
+        String n = ni.getName().toLowerCase(java.util.Locale.ROOT);
+        String d = ni.getDisplayName().toLowerCase(java.util.Locale.ROOT);
+        if (n.contains("wlan") || n.contains("ap") || n.contains("swlan") ||
+                n.contains("softap") || d.contains("wi-fi") || d.contains("wifi")) return 0;
+        if (n.contains("eth")) return 1;
+        if (n.contains("rmnet") || n.contains("ccmni") || n.contains("pdp")) return 3;
+        return 2;
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
