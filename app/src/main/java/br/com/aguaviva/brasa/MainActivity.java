@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
                 }
             }
         });
-        web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl(lanServerStarted ? "http://127.0.0.1:8765/" : "file:///android_asset/index.html");
         web.postDelayed(this::showLanAddress, 1200);
     }
 
