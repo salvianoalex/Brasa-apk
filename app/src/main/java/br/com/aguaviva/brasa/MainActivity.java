@@ -21,6 +21,8 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private WebView web;
     private LanServer lanServer;
+    private boolean lanServerStarted = false;
+    private String lanServerError = "";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -28,8 +30,11 @@ public class MainActivity extends Activity {
         try {
             lanServer = new LanServer(this);
             lanServer.start(NanoHTTPD.SOCKET_READ_TIMEOUT, false);
+            lanServerStarted = true;
         } catch (Exception e) {
+            lanServerError = e.getMessage() == null ? e.toString() : e.getMessage();
             android.util.Log.e("BrasaLAN", "Não foi possível iniciar o servidor local", e);
+            lanServer = null;
         }
         web = new WebView(this);
         setContentView(web);
@@ -62,10 +67,17 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl("file:///android_asset/index.html");
-        if (lanServer != null) web.postDelayed(this::showLanAddress, 1200);
+        web.postDelayed(this::showLanAddress, 1200);
     }
 
     private void showLanAddress() {
+        if (!lanServerStarted) {
+            new AlertDialog.Builder(this)
+                .setTitle("Falha ao iniciar a conexão local")
+                .setMessage("O servidor do BRASA não conseguiu iniciar. Feche outros aplicativos que possam usar a porta 8765 e abra o Água-Viva novamente.\\n\\nDetalhe: " + lanServerError)
+                .setPositiveButton("Entendi", null).show();
+            return;
+        }
         String ip = localIp();
         new AlertDialog.Builder(this)
             .setTitle("Servidor BRASA disponível")
