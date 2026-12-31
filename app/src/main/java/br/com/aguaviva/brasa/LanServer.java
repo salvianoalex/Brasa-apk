@@ -55,7 +55,7 @@ public class LanServer extends NanoWSD {
 
     @Override protected WebSocket openWebSocket(IHTTPSession handshake) { return new Peer(handshake); }
 
-    @Override public Response serve(IHTTPSession session) {
+    @Override protected Response serveHttp(IHTTPSession session) {
         String uri = session.getUri();
         if ("/health".equals(uri)) return newFixedLengthResponse(Response.Status.OK, "text/plain", "BRASA LAN OK");
         if ("/".equals(uri) || "/index.html".equals(uri)) {
