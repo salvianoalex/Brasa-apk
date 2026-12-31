@@ -458,5 +458,48 @@ for(let i=0;i<60;i++)r(i*37%198,93+i*13%30,2,1,'#f0b27f');
 for(let x=0,i=0;x<200;x+=7,i++){const t=118+i*11%17;r(x,t,6,150-t,['#6b0733','#8d2a4a','#3a1a45'][i%3]);for(let y=t+3;y<146;y+=5)r(x+2,y,2,2,'#f6c48a')}
 $('rio').innerHTML=o})();
 draw();
-(async()=>{if(!window.claude)return;dl=await window.claude.use('downloads');const d=await window.claude.use('db'),u=await window.claude.use('user');if(d&&u){me=await u.id();db=d;await cloudLoad();S.camps.forEach(watch);listen();draw()}})();
-</script></body></html>
+
+/* BRASA LAN: backend local com sincronização em tempo real via WebSocket. */
+function createLanDatabase(){
+  const host=location.protocol==='file:'?'127.0.0.1':location.hostname;
+  const socket=new WebSocket('ws://'+host+':8765/ws');
+  let seq=0,readyResolve,readyReject;
+  const ready=new Promise((resolve,reject)=>{readyResolve=resolve;readyReject=reject});
+  const pending=new Map(),listeners=new Map();
+  socket.onopen=()=>readyResolve();
+  socket.onerror=()=>readyReject(new Error('Não foi possível conectar ao servidor BRASA nesta rede.'));
+  socket.onclose=()=>{for(const f of listeners.values())if(f.error)f.error(new Error('Conexão com o mestre encerrada.'))};
+  socket.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.event==='snapshot'){const f=listeners.get(m.path);if(f)f.next({docs:(m.docs||[]).map(d=>({id:d.id,data:()=>d.data}))});return}
+    const p=pending.get(String(m.id));if(!p)return;pending.delete(String(m.id));
+    if(m.ok===false)p.reject(new Error(m.error||'Falha na rede local'));else p.resolve(m);
+  };
+  async function call(op,path,data){
+    await ready;const id=String(++seq);
+    return new Promise((resolve,reject)=>{pending.set(id,{resolve,reject});const msg={id,op,path};if(data!==undefined)msg.data=data;try{socket.send(JSON.stringify(msg))}catch(e){pending.delete(id);reject(e)}});
+  }
+  const doc=path=>({
+    get:async()=>{const r=await call('getDoc',path);return {exists:!!r.exists,data:()=>r.data||{}}},
+    set:async data=>call('set',path,data),
+    delete:async()=>call('delete',path)
+  });
+  const collection=path=>({
+    get:async()=>{const r=await call('getCollection',path);return {docs:(r.docs||[]).map(d=>({id:d.id,data:()=>d.data}))}},
+    onSnapshot:(next,error)=>{
+      const entry={next,error};listeners.set(path,entry);
+      call('watch',path).then(r=>{if(listeners.get(path)===entry)next({docs:(r.docs||[]).map(d=>({id:d.id,data:()=>d.data}))})}).catch(e=>{if(error)error(e)});
+      return ()=>{listeners.delete(path);call('unwatch',path).catch(()=>{})};
+    }
+  });
+  return {doc,collection};
+}
+
+(async()=>{try{
+  if(window.claude){dl=await window.claude.use('downloads');const d=await window.claude.use('db'),u=await window.claude.use('user');if(d&&u){me=await u.id();db=d;await cloudLoad();S.camps.forEach(watch);listen();draw()}return;}
+  db=createLanDatabase();
+  me=localStorage.getItem('brasa-lan-user');
+  if(!me){me='lan-'+uid()+'-'+Date.now().toString(36);localStorage.setItem('brasa-lan-user',me)}
+  await db.collection('_brasa_ready').get();
+  await cloudLoad();S.camps.forEach(watch);listen();say('Conectado à rede local.');draw();
+}catch(e){say('Servidor local indisponível. No celular do mestre, mantenha o BRASA aberto e use a mesma rede Wi-Fi.');console.error(e)}})();</script></body></html>
