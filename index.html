@@ -559,12 +559,14 @@ draw();
 function createLanDatabase(){
   const host=location.protocol==='file:'?'127.0.0.1':location.hostname;
   const socket=new WebSocket('ws://'+host+':8765/ws');
-  let seq=0,readyResolve,readyReject;
+  let seq=0,readyResolve,readyReject,connected=false,readySettled=false;
   const ready=new Promise((resolve,reject)=>{readyResolve=resolve;readyReject=reject});
   const pending=new Map(),listeners=new Map();
-  socket.onopen=()=>readyResolve();
-  socket.onerror=()=>readyReject(new Error('Não foi possível conectar ao servidor BRASA nesta rede.'));
-  socket.onclose=()=>{for(const f of listeners.values())if(f.error)f.error(new Error('Conexão com o mestre encerrada.'))};
+  const rejectReady=message=>{if(!readySettled){readySettled=true;readyReject(new Error(message))}};
+  const readyTimer=setTimeout(()=>{try{socket.close()}catch(_){}rejectReady('Tempo esgotado ao conectar ao servidor BRASA (porta 8765). Confira se o aplicativo do mestre está aberto e se os aparelhos estão na mesma rede.')},10000);
+  socket.onopen=()=>{connected=true;readySettled=true;clearTimeout(readyTimer);readyResolve()};
+  socket.onerror=()=>rejectReady('Falha ao abrir WebSocket em '+host+':8765. Confira a rede e se o servidor BRASA está ativo.');
+  socket.onclose=()=>{connected=false;clearTimeout(readyTimer);rejectReady('O servidor BRASA encerrou a conexão antes de ficar pronto. Feche e abra o aplicativo novamente.');for(const [id,p] of pending){p.reject(new Error('Conexão com o servidor encerrada.'));pending.delete(id)}for(const f of listeners.values())if(f.error)f.error(new Error('Conexão com o mestre encerrada.'))};
   socket.onmessage=e=>{
     let m;try{m=JSON.parse(e.data)}catch(_){return}
     if(m.event==='snapshot'){const f=listeners.get(m.path);if(f)f.next({docs:(m.docs||[]).map(d=>({id:d.id,data:()=>d.data}))});return}
@@ -572,7 +574,7 @@ function createLanDatabase(){
     if(m.ok===false)p.reject(new Error(m.error||'Falha na rede local'));else p.resolve(m);
   };
   async function call(op,path,data){
-    await ready;const id=String(++seq);
+    await ready;if(!connected||socket.readyState!==WebSocket.OPEN)throw new Error('Servidor BRASA desconectado. Reabra o aplicativo do mestre e tente novamente.');const id=String(++seq);
     return new Promise((resolve,reject)=>{pending.set(id,{resolve,reject});const msg={id,op,path};if(data!==undefined)msg.data=data;try{socket.send(JSON.stringify(msg))}catch(e){pending.delete(id);reject(e)}});
   }
   const doc=path=>({
