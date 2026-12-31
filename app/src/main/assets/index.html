@@ -1,4 +1,8 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Água-Viva — BRASA RPG</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Água-Viva</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#f5a7bd">
 <meta name="claude:search" content="Fichas de RPG de mesa do sistema Água-Viva, campanha BRASA RPG, com campanhas por código, mestre e jogadores, e fichas de conflito. Visual de fantasia urbana em estilo mural de investigação e videogame.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Emilys+Candy&family=New+Rocker&family=Grenze+Gotisch:wght@600&family=Lilita+One&family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
@@ -121,6 +125,98 @@ body.home button.play{background:#0b1626d9;color:#eaf3ff;border-color:#9fc4ff;bo
 .wid button.ev,.wid button.on{background:#b8e6c1;color:#14432a}
 .deck{grid-template-columns:repeat(4,1fr);gap:6px}.deck small{font-size:11px;line-height:1.25}.deck b{font-size:11px}.deck .back{font-size:24px;border-width:3px}
 .fila{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;text-align:center}.fila>div{flex:0 0 92px}.fila small{display:block;font-size:11px}.um{max-width:150px}
+
+/* Menu inicial BRASA — versão Android */
+body.home{
+  min-height:100vh;min-height:100dvh;color:#f4eee8;
+  background:#100d0d;
+}
+body.home::before{
+  content:"";position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(180deg,rgba(8,8,10,.40),rgba(10,8,8,.68) 52%,rgba(8,7,7,.92)),
+    linear-gradient(90deg,rgba(8,8,10,.82),rgba(8,8,10,.18) 100%);
+  pointer-events:none;
+}
+body.home .wrap{
+  width:100%;max-width:560px;min-height:100dvh;margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 28px);
+  display:flex;flex-direction:column;justify-content:center;
+}
+body.home header{
+  position:relative;text-align:left;padding:clamp(28px,7vh,66px) 4px 20px;margin:0 0 12px;
+}
+body.home header h1{
+  margin:0;color:#f1eee8!important;white-space:normal;
+  font:900 clamp(2.8rem,13vw,4.5rem)/.92 'New Rocker',Georgia,serif!important;
+  letter-spacing:.025em;-webkit-text-stroke:.7px rgba(20,20,20,.8);
+  text-shadow:2px 3px 0 #171313,0 0 18px rgba(0,0,0,.8)!important;
+}
+body.home header h1::first-letter{color:#eee5d8}
+body.home header p{
+  margin:13px 0 0;color:#e9d9ca!important;
+  font:700 .88rem/1.4 Nunito,system-ui,sans-serif!important;
+  letter-spacing:.12em;text-transform:uppercase;text-shadow:0 2px 8px #000!important;
+}
+body.home header:after{
+  content:"";display:block;width:118px;height:3px;margin:18px 0 0;
+  background:linear-gradient(90deg,#278fce,#e46a36,transparent);
+}
+body.home .menu{
+  display:flex;flex-direction:column;gap:10px;width:100%;
+  max-width:100%;margin:0!important;padding:8px 0 22px;align-items:stretch;
+}
+body.home button.play{
+  display:flex;align-items:center;justify-content:flex-start;gap:15px;
+  width:100%;min-height:58px;padding:12px 16px;
+  border:1px solid rgba(220,207,193,.34);border-left:4px solid rgba(218,105,53,.82);
+  border-radius:5px;background:linear-gradient(100deg,rgba(17,15,15,.94),rgba(26,22,21,.78));
+  color:#f5eee8;box-shadow:0 5px 18px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.05);
+  font:800 1rem/1.2 Nunito,system-ui,sans-serif;letter-spacing:.035em;
+  text-align:left;text-transform:none;transition:background .15s,border-color .15s,transform .15s;
+}
+body.home button.play:before{
+  content:"";display:grid;place-items:center;flex:0 0 32px;height:32px;
+  border:1px solid rgba(220,207,193,.34);border-radius:50%;
+  color:#f1a06b;background:rgba(173,72,39,.16);font:normal 18px/1 Georgia,serif;
+}
+body.home button.play:nth-child(1):before{content:"✦"}
+body.home button.play:nth-child(2):before{content:"＋"}
+body.home button.play:nth-child(3):before{content:"▤"}
+body.home button.play:nth-child(4):before{content:"⌂"}
+body.home button.play:nth-child(5):before{content:"⚙"}
+body.home button.play:nth-child(6):before{content:"i"}
+body.home button.play:first-child{
+  border-color:rgba(61,166,220,.88);border-left-color:#3ca9e6;
+  background:linear-gradient(100deg,rgba(12,45,65,.96),rgba(19,31,37,.88));
+  box-shadow:0 0 18px rgba(39,147,205,.18),0 5px 18px rgba(0,0,0,.4);
+}
+body.home button.play:hover,body.home button.play:focus-visible{
+  transform:translateX(2px);border-color:#d58a5e;background:rgba(60,35,27,.94);
+}
+body.home #rio{display:none!important}
+body.home #main{width:100%;max-width:520px;margin:0 auto}
+body.home #main section{
+  background:rgba(20,17,17,.96);border:1px solid rgba(210,155,112,.45);
+  border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.48);padding:18px;
+}
+body.home #main h2{color:#e5a06d;font:600 1.35rem 'New Rocker',Georgia,serif;letter-spacing:.04em}
+body.home #main button:not(.play){
+  border-radius:8px;border:1px solid #a76a4b;background:#713c32;
+  box-shadow:none;font-family:Nunito,system-ui,sans-serif;
+}
+body.home #main input{border:1px solid #76645b;border-radius:8px;background:#171414;color:#fff}
+@media(min-width:700px){
+  body.home .wrap{max-width:720px}
+  body.home header{padding-top:44px}
+  body.home .menu{max-width:440px}
+}
+@media(max-width:520px){
+  body.home .wrap{padding-left:20px;padding-right:20px}
+  body.home header{padding-top:clamp(18px,5vh,42px);padding-bottom:16px}
+  body.home button.play{min-height:56px;padding:10px 14px;font-size:.98rem}
+}
+@media(prefers-reduced-motion:reduce){body.home button.play{transition:none}}
+
 </style></head><body><div class="wrap">
 <svg id="rio" aria-hidden="true" viewBox="0 0 200 150" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"></svg>
 <header><h1>BRASA RPG</h1><p>Sistema Água-Viva</p><div class="row" id="top"></div></header>
@@ -434,7 +530,7 @@ return wrap(btn('‹ Turmas',()=>{C.id=null;draw()}),btn('↻',load),capa,...bod
 RUN.classroom=classroom;
 function draw(){say('');const x=S.sheets.find(z=>z.id===ui.sheet);if(ui.view==='sheet'&&!x)ui.view='home';const v=ui.view,app=v==='sheet'&&ui.app;
 document.body.className=v==='home'?'home':v==='room'?'room':v==='sheet'?'in ficha':'in';$('main').className=app?'sheet':'';
-document.querySelector('h1').textContent=v==='room'?S.camps.find(c=>c.code===ui.room).nome:v==='home'?'BRASA':'BRASA RPG';document.querySelector('header p').textContent=v==='home'?'uma campanha de RPG':'Sistema Água-Viva';
+document.querySelector('h1').textContent=v==='room'?S.camps.find(c=>c.code===ui.room).nome:v==='home'?'ÁGUA-VIVA':'BRASA RPG';document.querySelector('header p').textContent=v==='home'?'BRASA RPG · Um mundo em colapso. Suas escolhas importam.':'Sistema Água-Viva';
 const back=()=>v==='sheet'&&x.camp&&S.camps.some(c=>c.code===x.camp)?go('room',{room:x.camp}):go('home');
 const top=[];if(v==='home'){if(ui.menu)top.push(btn('← Menu',()=>go('home',{menu:null})))}else top.push(app?btn('← Início',()=>{ui.app=null;draw()}):btn('← Voltar',back));
 if(v==='sheet'){top.push(btn('💾 Salvar',async()=>{save(x);say(await cloudSave()?'Ficha salva na sua conta e neste aparelho.':'Ficha salva neste aparelho.')}));
@@ -458,5 +554,48 @@ for(let i=0;i<60;i++)r(i*37%198,93+i*13%30,2,1,'#f0b27f');
 for(let x=0,i=0;x<200;x+=7,i++){const t=118+i*11%17;r(x,t,6,150-t,['#6b0733','#8d2a4a','#3a1a45'][i%3]);for(let y=t+3;y<146;y+=5)r(x+2,y,2,2,'#f6c48a')}
 $('rio').innerHTML=o})();
 draw();
-(async()=>{if(!window.claude)return;dl=await window.claude.use('downloads');const d=await window.claude.use('db'),u=await window.claude.use('user');if(d&&u){me=await u.id();db=d;await cloudLoad();S.camps.forEach(watch);listen();draw()}})();
-</script></body></html>
+
+/* BRASA LAN: backend local com sincronização em tempo real via WebSocket. */
+function createLanDatabase(){
+  const host=location.protocol==='file:'?'127.0.0.1':location.hostname;
+  const socket=new WebSocket('ws://'+host+':8765/ws');
+  let seq=0,readyResolve,readyReject;
+  const ready=new Promise((resolve,reject)=>{readyResolve=resolve;readyReject=reject});
+  const pending=new Map(),listeners=new Map();
+  socket.onopen=()=>readyResolve();
+  socket.onerror=()=>readyReject(new Error('Não foi possível conectar ao servidor BRASA nesta rede.'));
+  socket.onclose=()=>{for(const f of listeners.values())if(f.error)f.error(new Error('Conexão com o mestre encerrada.'))};
+  socket.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data)}catch(_){return}
+    if(m.event==='snapshot'){const f=listeners.get(m.path);if(f)f.next({docs:(m.docs||[]).map(d=>({id:d.id,data:()=>d.data}))});return}
+    const p=pending.get(String(m.id));if(!p)return;pending.delete(String(m.id));
+    if(m.ok===false)p.reject(new Error(m.error||'Falha na rede local'));else p.resolve(m);
+  };
+  async function call(op,path,data){
+    await ready;const id=String(++seq);
+    return new Promise((resolve,reject)=>{pending.set(id,{resolve,reject});const msg={id,op,path};if(data!==undefined)msg.data=data;try{socket.send(JSON.stringify(msg))}catch(e){pending.delete(id);reject(e)}});
+  }
+  const doc=path=>({
+    get:async()=>{const r=await call('getDoc',path);return {exists:!!r.exists,data:()=>r.data||{}}},
+    set:async data=>call('set',path,data),
+    delete:async()=>call('delete',path)
+  });
+  const collection=path=>({
+    get:async()=>{const r=await call('getCollection',path);return {docs:(r.docs||[]).map(d=>({id:d.id,data:()=>d.data}))}},
+    onSnapshot:(next,error)=>{
+      const entry={next,error};listeners.set(path,entry);
+      call('watch',path).then(r=>{if(listeners.get(path)===entry)next({docs:(r.docs||[]).map(d=>({id:d.id,data:()=>d.data}))})}).catch(e=>{if(error)error(e)});
+      return ()=>{listeners.delete(path);call('unwatch',path).catch(()=>{})};
+    }
+  });
+  return {doc,collection};
+}
+
+(async()=>{try{
+  if(window.claude){dl=await window.claude.use('downloads');const d=await window.claude.use('db'),u=await window.claude.use('user');if(d&&u){me=await u.id();db=d;await cloudLoad();S.camps.forEach(watch);listen();draw()}return;}
+  db=createLanDatabase();
+  me=localStorage.getItem('brasa-lan-user');
+  if(!me){me='lan-'+uid()+'-'+Date.now().toString(36);localStorage.setItem('brasa-lan-user',me)}
+  await db.collection('_brasa_ready').get();
+  await cloudLoad();S.camps.forEach(watch);listen();say('Conectado à rede local.');draw();
+}catch(e){say('Servidor local indisponível. No celular do mestre, mantenha o BRASA aberto e use a mesma rede Wi-Fi.');console.error(e)}})();</script></body></html>
