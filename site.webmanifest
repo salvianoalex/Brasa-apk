@@ -1,0 +1,16 @@
+{
+  "name": "Água-Viva",
+  "short_name": "Água-Viva",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fff0f5",
+  "theme_color": "#f5a7bd",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
