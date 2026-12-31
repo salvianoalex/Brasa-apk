@@ -13,10 +13,11 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4107;
     private ValueCallback<Uri[]> fileCallback;
+    private WebView web;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        WebView web = new WebView(this);
+        web = new WebView(this);
         setContentView(web);
 
         WebSettings settings = web.getSettings();
@@ -26,7 +27,14 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
-        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        settings.setLoadsImagesAutomatically(true);
+        settings.setBlockNetworkImage(false);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        // The app is bundled as a local HTML asset; allow it to request remote image
+        // and font resources while retaining localStorage for offline game progress.
+        settings.setAllowFileAccessFromFileURLs(true);
+        settings.setAllowUniversalAccessFromFileURLs(true);
 
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
@@ -35,9 +43,8 @@ public class MainActivity extends Activity {
                     FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
-                Intent intent;
                 try {
-                    intent = params.createIntent();
+                    Intent intent = params.createIntent();
                     startActivityForResult(intent, FILE_CHOOSER_REQUEST);
                     return true;
                 } catch (Exception e) {
@@ -60,11 +67,18 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onBackPressed() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
     protected void onDestroy() {
         if (fileCallback != null) {
             fileCallback.onReceiveValue(null);
             fileCallback = null;
         }
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 }
