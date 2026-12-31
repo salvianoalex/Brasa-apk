@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd5df"/><stop offset="1" stop-color="#ef8eaa"/></linearGradient>
+ <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9bdcaa"/><stop offset="1" stop-color="#42a978"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe27b"/><stop offset="1" stop-color="#f5a51b"/></linearGradient>
+</defs>
+<path d="M256 395C190 438 94 423 54 367c61-8 113 0 158 28-23-42-57-65-105-72 60-40 115-21 149 34 34-55 89-74 149-34-48 7-82 30-105 72 45-28 97-36 158-28-40 56-136 71-202 28Z" fill="url(#leaf)" stroke="#398c68" stroke-width="9" stroke-linejoin="round"/>
+<g stroke="#df7897" stroke-width="10" stroke-linejoin="round">
+<path d="M256 376C183 348 139 274 145 180c62 24 100 76 111 151 11-75 49-127 111-151 6 94-38 168-111 196Z" fill="url(#petal)"/>
+<path d="M230 367C153 357 97 306 79 233c65 4 116 37 150 96-11-71 4-130 48-178 40 77 27 155-47 216Z" fill="url(#petal)"/>
+<path d="M282 367c77-10 133-61 151-134-65 4-116 37-150 96 11-71-4-130-48-178-40 77-27 155 47 216Z" fill="url(#petal)"/>
+<path d="M256 385c-56-3-104-31-139-81 53-6 99 10 139 48 40-38 86-54 139-48-35 50-83 78-139 81Z" fill="#ffd4df"/>
+</g>
+<g fill="url(#gold)" stroke="#eaa126" stroke-width="5" stroke-linejoin="round">
+<path d="M256 330c-28-35-35-72-19-108 19 20 25 43 19 69 6-38 22-64 48-78 8 42-8 81-48 117Z"/>
+<path d="M256 330c-39-21-59-50-60-88 27 11 44 29 51 55-8-34-4-61 13-84 24 35 22 76-4 117Z"/>
+<path d="M256 330c39-21 59-50 60-88-27 11-44 29-51 55 8-34 4-61-13-84-24 35-22 76 4 117Z"/>
+</g></svg>
