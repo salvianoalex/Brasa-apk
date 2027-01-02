@@ -207,7 +207,7 @@ async function startCloud(){try{
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  let {data:{session},error}=await sb.auth.getSession();if(error)throw error;
  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session;}
- me=session.user.id;db=makeDb(sb);await cloudLoad();S.camps.forEach(watch);listen();S.sheets.filter(z=>own(z)&&!z.v.mestre&&z.v.cod).forEach(codigo);juntarCal();listenCal();draw();say('Conectado. Sincronização online ativa.');
+ me=session.user.id;db=makeDb(sb);await cloudLoad();S.sheets.filter(own).forEach(sh=>(sh.v.banco?.c||[]).forEach(a=>{if(a.pix)regKey(sh,a)}));S.camps.forEach(watch);listen();S.sheets.filter(z=>own(z)&&!z.v.mestre&&z.v.cod).forEach(codigo);juntarCal();listenCal();draw();say('Conectado. Sincronização online ativa.');
  }catch(e){console.error('Supabase:',e);const detail=(e?.message||e?.error_description||String(e)).slice(0,220);say('Falha no Supabase: '+detail+' Os dados locais continuam disponíveis.');}}
 
 try{const x=JSON.parse(localStorage.getItem('brasa2'));if(x&&x.sheets)S=x}catch(e){}
