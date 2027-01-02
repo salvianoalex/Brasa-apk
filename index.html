@@ -237,7 +237,8 @@ function makeDb(client){
    return {exists:!!data,id:path.split('/').pop(),data:()=>data?.data};},
   async set(value){const room=path.startsWith('camp/')?path.split('/')[1]:null;const {error}=await client.from('brasa_docs').upsert({path,data:value,owner_id:me},{onConflict:'path'});if(error)throw error;
    if(/^camp\/[A-Z0-9]{6}$/.test(path)){const {error:e}=await client.from('brasa_memberships').upsert({room_code:room,user_id:me,role:value?.mestre===me?'gm':'player'},{onConflict:'room_code,user_id'});if(e)throw e;}return true;},
-  async delete(){const {error}=await client.from('brasa_docs').delete().eq('path',path);if(error)throw error;return true;}
+  async delete(){const {error}=await client.from('brasa_docs').delete().eq('path',path);if(error)throw error;return true;},
+  onSnapshot(fn,fail){let closed=false;const refresh=async()=>{if(closed)return;try{const d=await doc(path).get();fn(d)}catch(e){if(fail)fail(e)}};const channel=client.channel('brasa-doc-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'brasa_docs'},payload=>{const p=payload.new?.path||payload.old?.path;if(p===path)refresh()}).subscribe();refresh();return ()=>{closed=true;client.removeChannel(channel)}}
  });
  const collection=path=>({
   async get(){const prefix=path.replace(/\/$/,'')+'/';const {data,error}=await client.from('brasa_docs').select('path,data').like('path',prefix+'%');if(error)throw error;return {docs:docsFor(path,data||[])};},
@@ -421,7 +422,7 @@ if(!z.num||ui.perfil){const pic=file('📷','image/*',f=>shrink(f,160,u=>{z.foto
 return[h('div',{className:'zap dark full'},h('h2',{textContent:'Perfil'}),h('div',{className:'foto'},avatar(z.foto,'big'),pic),h('label',{},'Nome',field(z,'nome','Nome')),h('label',{},'Recado',field(z,'recado','Recado')),h('label',{},'Telefone'),h('p',{textContent:z.num||'Crie a conta para gerar o número.'}),btn(z.num?'Salvar perfil':'Criar conta e gerar número',()=>{if(!z.num)z.num='9'+String(crypto.getRandomValues(new Uint32Array(1))[0]).padStart(10,'0').slice(-8);ui.perfil=false;publish();keep()}))]}
 listenBox(x,v);presentes(x,v);listenEv();listenAula(x,v);const inv=box_['z'+z.num]||[],saved=n=>z.contatos.find(c=>c.num===n),dir=box_.dir||(box_.dir={});
 const look=n=>{if(db&&!dir[n]){dir[n]={};db.doc('zap/'+n).get().then(d=>{if(d.exists){dir[n]=d.data();if(ui.app==='chat')draw()}}).catch(()=>{})}return dir[n]||{}};
-z.fix=z.fix||[];const isG=k=>k&&k[0]==='G',grp=g=>{if(db&&!dir[g]){dir[g]={};db.doc('zgrp/'+g).get().then(d=>{if(d.exists){dir[g]=JSON.parse(JSON.stringify(d.data()));if(ui.app==='chat')draw()}}).catch(()=>{})}return dir[g]||{}};
+z.fix=z.fix||[];const isG=k=>k&&k[0]==='G',grp=g=>{if(db&&!dir[g]){dir[g]={};db.doc('zgrp/'+g).get().then(d=>{if(d.exists){dir[g]=JSON.parse(JSON.stringify(d.data()));if(ui.app==='chat')draw()}}).catch(()=>{})}if(db&&!subs['group:'+g])subs['group:'+g]=db.doc('zgrp/'+g).onSnapshot(d=>{if(d.exists){dir[g]=JSON.parse(JSON.stringify(d.data()));if(ui.app==='chat'&&ui.to===g)draw()}},()=>{});return dir[g]||{}};
 const nome=n=>isG(n)?'👥 '+(grp(n).nome||'Grupo'):saved(n)?.nome||'Número desconhecido',pic=n=>isG(n)?grp(n).foto||null:look(n).foto||saved(n)?.foto;const n=ui.to;
 const pin=k=>btn(z.fix.includes(k)?'📌 Desafixar':'📌 Fixar',()=>{if(z.fix.includes(k))z.fix=z.fix.filter(f=>f!==k);else if(z.fix.length>=2)return say('Só é possível fixar 2 conversas.');else z.fix.push(k);keep()});
 if(!n){const num=h('input',{placeholder:'Adicionar número',inputMode:'numeric'}),all=[...new Set([...z.contatos.map(c=>c.num),...inv.map(i=>i.id)])].filter(k=>!z.bloq.includes(k)).sort((p,q)=>z.fix.includes(q)-z.fix.includes(p));
