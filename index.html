@@ -219,10 +219,41 @@ button,.file{transition:transform .08s ease}button:active,.file:active{transform
 <svg id="rio" aria-hidden="true" viewBox="0 0 200 150" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges"></svg>
 <header><h1>BRASA RPG</h1><p>Sistema Água-Viva</p><div class="row" id="top"></div></header>
 <nav id="nav"></nav><main id="main" class="grid"></main><p id="msg" role="status" class="row"></p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=i=>document.getElementById(i),uid=()=>Math.random().toString(36).slice(2,10);
 const blank=()=>({id:uid(),v:{}});
 let S={sheets:[],foes:[],camps:[]},tab=0,db=null,me=null,dl=null,timers={},seen={},subs={};
+// Supabase: camada de compatibilidade com a API de documentos usada pelo app.
+const SUPABASE_URL='https://vhidjqcbbcotuvcrssnk.supabase.co';
+const SUPABASE_KEY='sb_publishable_9oxOv5ha3rDdw9vWF7CApQ_yBhwBtv6';
+let sb=null;
+const snapDoc=r=>({id:r.path.split('/').pop(),exists:true,data:()=>r.data});
+function docsFor(path,rows){const prefix=path.replace(/\/$/,'')+'/';return rows.filter(r=>r.path.startsWith(prefix)&&!r.path.slice(prefix.length).includes('/')).map(snapDoc)}
+function makeDb(client){
+ const doc=path=>({
+  async get(){const {data,error}=await client.from('brasa_docs').select('path,data').eq('path',path).maybeSingle();if(error)throw error;
+   if(data&&/^camp\/[A-Z0-9]{6}$/.test(path)){const code=path.split('/')[1];const {error:meErr}=await client.from('brasa_memberships').upsert({room_code:code,user_id:me,role:data.data?.mestre===me?'gm':'player'},{onConflict:'room_code,user_id'});if(meErr)throw meErr;}
+   return {exists:!!data,id:path.split('/').pop(),data:()=>data?.data};},
+  async set(value){const room=path.startsWith('camp/')?path.split('/')[1]:null;const {error}=await client.from('brasa_docs').upsert({path,data:value,owner_id:me},{onConflict:'path'});if(error)throw error;
+   if(/^camp\/[A-Z0-9]{6}$/.test(path)){const {error:e}=await client.from('brasa_memberships').upsert({room_code:room,user_id:me,role:value?.mestre===me?'gm':'player'},{onConflict:'room_code,user_id'});if(e)throw e;}return true;},
+  async delete(){const {error}=await client.from('brasa_docs').delete().eq('path',path);if(error)throw error;return true;}
+ });
+ const collection=path=>({
+  async get(){const prefix=path.replace(/\/$/,'')+'/';const {data,error}=await client.from('brasa_docs').select('path,data').like('path',prefix+'%');if(error)throw error;return {docs:docsFor(path,data||[])};},
+  onSnapshot(fn,fail){const prefix=path.replace(/\/$/,'')+'/';let closed=false;const refresh=async()=>{if(closed)return;try{const q=await collection(path).get();fn(q)}catch(e){if(fail)fail(e)}};const channel=client.channel('brasa-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'brasa_docs'},payload=>{const p=payload.new?.path||payload.old?.path;if(p&&p.startsWith(prefix))refresh()}).subscribe();refresh();return ()=>{closed=true;client.removeChannel(channel)}}
+ });
+ return {doc,collection};
+}
+async function startCloud(){try{
+ if(!window.supabase?.createClient)throw new Error('Biblioteca Supabase não carregou.');
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ let {data:{session},error}=await sb.auth.getSession();if(error)throw error;
+ if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session;}
+ me=session.user.id;db=makeDb(sb);await cloudLoad();S.sheets.filter(own).forEach(sh=>(sh.v.banco?.c||[]).forEach(a=>{if(a.pix)regKey(sh,a)}));S.camps.forEach(watch);listen();S.sheets.filter(z=>own(z)&&!z.v.mestre&&z.v.cod).forEach(codigo);juntarCal();listenCal();draw();say('Conectado. Sincronização online ativa.');
+ }catch(e){console.error('Supabase:',e);const detail=(e?.message||e?.error_description||String(e)).slice(0,220);say('Falha no Supabase: '+detail+' Os dados locais continuam disponíveis.');}}
+
+
 try{const x=JSON.parse(localStorage.getItem('brasa2'));if(x&&x.sheets)S=x}catch(e){}
 let ct,cloud=false;const cs={};
 async function cloudSave(){if(!cloud)return false;try{const all=Object.fromEntries(S.sheets.map(x=>[x.id,x]));all._meta={camps:S.camps,foes:S.foes};
@@ -811,5 +842,6 @@ for(let i=0;i<60;i++)r(i*37%198,93+i*13%30,2,1,'#f0b27f');
 for(let x=0,i=0;x<200;x+=7,i++){const t=118+i*11%17;r(x,t,6,150-t,['#6b0733','#8d2a4a','#3a1a45'][i%3]);for(let y=t+3;y<146;y+=5)r(x+2,y,2,2,'#f6c48a')}
 $('rio').innerHTML=o})();
 juntarCal();draw();
-(async()=>{if(!window.claude)return;dl=await window.claude.use('downloads');const d=await window.claude.use('db'),u=await window.claude.use('user');if(d&&u){me=await u.id();db=d;await cloudLoad();S.camps.forEach(watch);listen();S.sheets.filter(z=>own(z)&&z.camp).forEach(z=>{eco(z);publicar(z)});S.sheets.filter(z=>own(z)&&!z.v.mestre&&z.v.cod).forEach(codigo);juntarCal();listenCal();draw()}})();
+let cloudPromise=null;
+cloudPromise=startCloud();
 </script></body></html>
