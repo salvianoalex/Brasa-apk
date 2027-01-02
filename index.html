@@ -288,7 +288,8 @@ const commit=()=>save(owner);
 function field(o,k,ph,type){const e=h(type==='area'?'textarea':'input',{value:o[k]??'',placeholder:ph,ariaLabel:ph});if(type&&type!=='area')e.type=type;e.oninput=()=>{o[k]=e.value;commit()};return e}
 const lab=(o,k,t,type)=>h('label',{},t,field(o,k,t,type));
 function step(o,k,max){const n=h('b',{className:'n',textContent:o[k]||0});const go=d=>{o[k]=Math.max(0,Math.min(max||999,(+o[k]||0)+d));n.textContent=o[k];commit();if(n.after_)n.after_()};const w=h('span',{className:'row'},btn('−',()=>go(-1)),n,btn('+',()=>go(1)));w.num=n;return w}
-function skill(o,name){const s=step(o,'p',40),lv=h('small',{});const up=()=>(lv.textContent='Nv '+nivel(o.p),s.num.textContent=(+o.p||0)-[0,0,5,10,20,30][nivel(o.p)]);s.num.after_=up;up();return h('div',{className:'row'},name,s,lv,bonus(o))}
+function levelStep(o,pointsKey='p',levelKey='lvl'){if(o[levelKey]==null){const total=Math.max(1,+o[pointsKey]||1);o[levelKey]=Math.floor((total-1)/5)+1;o[pointsKey]=((total-1)%5)+1}const n=h('b',{className:'n',textContent:o[pointsKey]||1});const lv=h('small',{textContent:'Nv '+(o[levelKey]||1)});const refresh=()=>{n.textContent=o[pointsKey]||1;lv.textContent='Nv '+(o[levelKey]||1)};const go=d=>{let p=+o[pointsKey]||1,l=+o[levelKey]||1;if(d>0){p++;if(p>5){p=1;l++}}else{p--;if(p<1){if(l>1){l--;p=5}else p=1}}o[pointsKey]=p;o[levelKey]=l;commit();refresh()};return h('span',{className:'row'},btn('−',()=>go(-1)),n,btn('+',()=>go(1)),lv)}
+function skill(o,name){return h('div',{className:'row'},name,levelStep(o,'p','lvl'),bonus(o))}
 function list(o,k,title,color,cols,first){const a=o[k]||(o[k]=Array.from({length:first||0},()=>({})));return panel(title,color,...a.map((it,i)=>h('div',{className:'row'},...cols.map(c=>field(it,c[0],c[1])),sure('✕',()=>{a.splice(i,1);commit();draw()}))),btn('+ Adicionar',()=>{a.push({});commit();draw()}))}
 function bar(o,k,max){const i=h('i',{}),b=h('div',{className:'bar'},i);b.up=()=>i.style.width=Math.min(100,100*(o[k]||0)/(max()||1))+'%';b.up();return b}
 function pixelHp(r){const rows=['..XXX.XXX..','.X...X...X.','X....X....X','X.........X','X.........X','.X.......X.','..X.....X..','...X...X...','....X.X....','.....X.....'];
@@ -326,7 +327,7 @@ const add=d=>{o.saude=Math.max(0,Math.min(10,(+o.saude||0)+d));up();commit()};up
 const title=field(o,'nome','Nome do setor');title.className='grow';title.onchange=draw;
 return panel(o.nome||'Novo setor','',h('div',{className:'row'},icon,title),lab(o,'ins','Instinto base'),
 h('label',{textContent:'Saúde'}),h('div',{className:'row'},btn('−',()=>add(-1)),bar,btn('+',()=>add(1))),h('div',{className:'row'},num,st),
-lab(o,'per','Perícia'),h('div',{className:'nivel'},h('div',{className:'row'},h('b',{textContent:'Nível'}),(o.lvl=o.lvl||1,(()=>{const w=step(o,'lvl',5);w.num.after_=()=>{if(!(o.lvl>=1)){o.lvl=1;w.num.textContent=1;commit()}};return w})()))),
+lab(o,'per','Perícia'),h('div',{className:'nivel'},h('div',{className:'row'},h('b',{textContent:'Nível'}),levelStep(o,'lvlPts','lvl'))),
 chk(o,'d12','Bônus d12'),lab(o,'aj','Ação do jogador (sucessos)'),lab(o,'am','Ação do mestre (sucessos)'),h('div',{className:'row'},h('span',{className:'grow',textContent:'Registro de pressões'}),step(o,'pressoes')),
 sure('Excluir setor',()=>{e.setores.splice(e.setores.indexOf(o),1);(e.dom||[]).forEach(d=>delete d[o.id]);commit();draw()}))});
 const addSetor=h('div',{},btn('+ Adicionar setor',()=>{e.setores.push({id:uid()});commit();draw()})),cheios=e.setores.filter(o=>(o.nome||'').trim());
