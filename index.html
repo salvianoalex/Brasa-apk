@@ -357,7 +357,7 @@ return[panel('Tarefas','',...t.map((o,i)=>{const s=h('select',{ariaLabel:'Situa�
 panel('Oráculo','',field(v,'oraculo','Registre suas leituras de tarot','area'))]}
 const go=(view,extra)=>{Object.assign(ui,{view},extra);draw();scrollTo(0,0)};
 function card(s){const nome=(s.v.id&&s.v.id[0])||'Sem nome';const b=btn('',()=>{tab=0;go('sheet',{app:null,sheet:s.id,bioN:null,diaN:null})},'card');b.append(s.v.foto?h('img',{src:s.v.foto,alt:''}):h('div',{className:'ph'},'?'),h('span',{textContent:nome}));return b}
-function newSheet(camp){const s=blank();if(camp){s.camp=camp;s.dono=me}S.sheets.push(s);save(s);tab=0;go('sheet',{app:'identidade',novo:s.id,sheet:s.id,bioN:null,diaN:null})}
+function newSheet(camp){const s=blank();let a;if(camp){s.camp=camp;s.dono=me;const b=bank(s.v);a=b.c[b.a]||b.c[0];if(a&&!a.pix)a.pix=code()}S.sheets.push(s);save(s);if(camp&&a?.pix)regKey(s,a);tab=0;go('sheet',{app:'identidade',novo:s.id,sheet:s.id,bioN:null,diaN:null})}
 const full=e=>{e.className+=' full';return e};
 function home(){const name=h('input',{placeholder:'Nome da nova campanha'}),code=h('input',{placeholder:'Código de acesso',maxLength:6});
 const ready=()=>db||(say('As salas online ainda não conectaram. Abra pelo link, com sua conta.'),false),fail=()=>say('Não foi possível. Confira sua permissão.');
