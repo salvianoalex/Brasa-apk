@@ -321,13 +321,13 @@ function card(s){const nome=(s.v.id&&s.v.id[0])||'Sem nome';const b=btn('',()=>{
 function newSheet(camp){const s=blank();if(camp){s.camp=camp;s.dono=me}S.sheets.push(s);save(s);tab=0;go('sheet',{app:'identidade',novo:s.id,sheet:s.id,bioN:null,diaN:null})}
 const full=e=>{e.className+=' full';return e};
 function home(){const name=h('input',{placeholder:'Nome da nova campanha'}),code=h('input',{placeholder:'Código de acesso',maxLength:6});
-const ready=()=>db||(say('As salas online ainda não conectaram. Abra pelo link, com sua conta.'),false),fail=()=>say('Não foi possível. Confira sua permissão.');
+const ready=async()=>{if(!db&&cloudPromise)await cloudPromise;return db||(say('As salas online não conectaram. Recarregue a página e tente novamente.'),false)},fail=()=>say('Não foi possível criar a sala. Verifique a conexão e as permissões do banco.');
 const solo=S.sheets.filter(s=>!s.camp);
 const gn=h('input',{placeholder:'Nome de usuário'});const items=[['new','Criar campanha'],['join','Entrar com código'],['rooms','Minhas salas'],['solo','Fichas individuais'],['foes','Conflitos'],['conv','Convites'],['opt','Opções']];
 const play=(t,f)=>btn(t,f,'play');
 if(!ui.menu)return[h('div',{className:'menu full'},...items.map(([k,t])=>play(t,()=>k==='foes'?go('foes'):go('home',{menu:k}))))];
-const pages={conv:()=>convites()[0],new:()=>panel('Criar campanha','#d97352',name,h('div',{className:'row'},btn('Criar sala',async()=>{if(!ready())return;const c={code:uid().slice(0,6).toUpperCase().padEnd(6,'X'),nome:name.value||'BRASA RPG',mestre:me};try{await db.doc('camp/'+c.code).set(c);join(c)}catch(e){fail()}}))),
-join:()=>panel('Entrar em campanha','#d97352',code,gn,h('div',{className:'row'},btn('Entrar na sala',async()=>{if(!ready())return;const k=code.value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(k))return say('O código tem 6 caracteres.');try{const d=await db.doc('camp/'+k).get();if(!d.exists)return say('Código não encontrado.');const u=(gn.value||'').trim();if(!u)return say('Digite seu nome de usuário.');if(d.data().mestre!==me&&!S.sheets.some(z=>z.camp===k&&z.v.conv)){const g={id:uid(),camp:k,dono:me,v:{conv:u,id:{0:u}}};S.sheets.push(g);join({...d.data(),code:k});save(g)}else join({...d.data(),code:k})}catch(e){fail()}}))),
+const pages={conv:()=>convites()[0],new:()=>panel('Criar campanha','#d97352',name,h('div',{className:'row'},btn('Criar sala',async()=>{if(!await ready())return;const c={code:uid().slice(0,6).toUpperCase().padEnd(6,'X'),nome:name.value||'BRASA RPG',mestre:me};try{await db.doc('camp/'+c.code).set(c);join(c)}catch(e){fail()}}))),
+join:()=>panel('Entrar em campanha','#d97352',code,gn,h('div',{className:'row'},btn('Entrar na sala',async()=>{if(!await ready())return;const k=code.value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(k))return say('O código tem 6 caracteres.');try{const d=await db.doc('camp/'+k).get();if(!d.exists)return say('Código não encontrado.');const u=(gn.value||'').trim();if(!u)return say('Digite seu nome de usuário.');if(d.data().mestre!==me&&!S.sheets.some(z=>z.camp===k&&z.v.conv)){const g={id:uid(),camp:k,dono:me,v:{conv:u,id:{0:u}}};S.sheets.push(g);join({...d.data(),code:k});save(g)}else join({...d.data(),code:k})}catch(e){fail()}}))),
 rooms:()=>panel('Minhas salas','#d97352',S.camps.length?null:h('p',{textContent:'Nenhuma sala ainda.'}),...S.camps.map(c=>h('div',{className:'row'},btn('🔱 '+c.nome,()=>go('room',{room:c.code}),'grow'),sure('Excluir sala',()=>removeRoom(c))))),
 solo:()=>panel('Fichas individuais','#d97352',h('div',{className:'cards'},...solo.map(card)),h('div',{className:'row'},btn('+ Criar ficha individual',()=>newSheet()))),
 opt:()=>panel('Opções','#d97352',h('div',{className:'row'},btn('Backup',()=>give('brasa-backup.json',JSON.stringify(S))),file('Importar','.json',async f=>{try{const n=JSON.parse(await f.text());if(!n.sheets||!n.foes||!n.camps)throw 0;S=n;store();draw()}catch(e){say('Arquivo inválido.')}})))};
@@ -754,5 +754,6 @@ for(let i=0;i<60;i++)r(i*37%198,93+i*13%30,2,1,'#f0b27f');
 for(let x=0,i=0;x<200;x+=7,i++){const t=118+i*11%17;r(x,t,6,150-t,['#6b0733','#8d2a4a','#3a1a45'][i%3]);for(let y=t+3;y<146;y+=5)r(x+2,y,2,2,'#f6c48a')}
 $('rio').innerHTML=o})();
 juntarCal();draw();
-startCloud();
+let cloudPromise=null;
+cloudPromise=startCloud();
 </script></body></html>
