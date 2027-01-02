@@ -361,7 +361,8 @@ const ger=v.gerN||(v.gerN='Atletismo,Furtividade,Iniciativa,Fortitude,Defesa,Inv
 const del=(a,o,row)=>{row.append(sure('✕',()=>{a.splice(a.indexOf(o),1);commit();draw()}));return row};
 return[panel('Perícias gerais','#2aa8ff',...ger.map(o=>del(ger,o,skill(o,field(o,'nome','Perícia')))),btn('+ Perícia',()=>{ger.push({});commit();draw()})),
 named('ofi','Perícias de ofício','#f2a65a',5),named('mag','Perícias mágicas','#d66bff',1),
-list(v,'esp','Especialidades','#4ade80',[['nome','Curso, idioma…'],['nivel','Nível']],1)]}
+list(v,'esp','Especialidades','#4ade80',[['nome','Curso, idioma…'],['nivel','Nível']],1),
+propositos(v),panel('Anotações','',field(v,'perNotas','Escreva suas anotações aqui…','area'))]}
 function arsenal(x,v){const c=[['nome','Nome'],['nivel','Nível'],['uso','Uso']];return[list(v,'armas','Armas','#e0344a',c),list(v,'art','Artefatos','#d66bff',c),list(v,'moch','Mochila','#35d0ba',c)]}
 function tarefas(x,v){const t=v.tar||(v.tar=[]);
 if(v.oraculo==null)v.oraculo=(v.ora||[]).map(o=>[o.data,o.cartas,o.leitura].filter(Boolean).join(' · ')).join('\n\n');
