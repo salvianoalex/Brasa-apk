@@ -208,7 +208,7 @@ async function startCloud(){try{
  let {data:{session},error}=await sb.auth.getSession();if(error)throw error;
  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session;}
  me=session.user.id;db=makeDb(sb);await cloudLoad();S.camps.forEach(watch);listen();S.sheets.filter(z=>own(z)&&!z.v.mestre&&z.v.cod).forEach(codigo);juntarCal();listenCal();draw();say('Conectado. Sincronização online ativa.');
- }catch(e){console.error('Supabase:',e);say('Não foi possível conectar ao Supabase. Verifique se o login anônimo está ativado e se o SQL foi executado. Os dados locais continuam disponíveis.');}}
+ }catch(e){console.error('Supabase:',e);const detail=(e?.message||e?.error_description||String(e)).slice(0,220);say('Falha no Supabase: '+detail+' Os dados locais continuam disponíveis.');}}
 
 try{const x=JSON.parse(localStorage.getItem('brasa2'));if(x&&x.sheets)S=x}catch(e){}
 let ct,cloud=false;const cs={};
@@ -217,7 +217,7 @@ for(const k in all){const j=JSON.stringify(all[k]);if(cs[k]!==j){await db.doc(`d
 for(const k in cs)if(!all[k]){await db.doc(`data/users/${me}/${k}`).delete();delete cs[k]}return true}catch(e){say('Não salvou na conta. Os dados seguem neste aparelho.');return false}}
 async function cloudLoad(){try{const q=await db.collection('data/users/'+me).get();for(const d of q.docs){const r=JSON.parse(JSON.stringify(d.data()));cs[d.id]=JSON.stringify(r);
 if(d.id==='_meta'){for(const c of r.camps||[])if(!S.camps.some(z=>z.code===c.code))S.camps.push(c);if(!S.foes.length)S.foes=r.foes||[];continue}
-const i=S.sheets.findIndex(z=>z.id===d.id);if(i<0)S.sheets.push(r);else if((r.t||0)>(S.sheets[i].t||0))S.sheets[i]=r}cloud=true;store()}catch(e){say('Não foi possível carregar o que está salvo na conta.')}}
+const i=S.sheets.findIndex(z=>z.id===d.id);if(i<0)S.sheets.push(r);else if((r.t||0)>(S.sheets[i].t||0))S.sheets[i]=r}cloud=true;store()}catch(e){console.error('Supabase cloudLoad:',e);throw e}}
 const cur=()=>S.sheets.find(s=>s.id===S.cur)||S.sheets[0];
 const say=t=>$('msg').textContent=t;
 function store(){clearTimeout(ct);ct=setTimeout(cloudSave,1500);try{localStorage.setItem('brasa2',JSON.stringify(S))}catch(e){say('Sem espaço para salvar. Exporte um backup.')}}
